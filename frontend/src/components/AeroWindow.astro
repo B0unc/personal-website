@@ -1,0 +1,345 @@
+---
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<section class="aero-frame" data-aero-window>
+	<div class="title-bar">
+		<span class="title" tabindex="-1">{title}</span>
+		<div class="caption">
+			<button type="button" class="btn btn-max" aria-label="Maximize window"><i></i></button>
+			<button type="button" class="btn btn-close" aria-label="Close window">
+				<svg viewBox="0 0 12 12" width="12" height="12" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg>
+			</button>
+		</div>
+	</div>
+	<div class="content"><div class="inner"><slot /></div></div>
+	<div class="handles" aria-hidden="true">
+		<span class="handle" data-dir="n"></span>
+		<span class="handle" data-dir="s"></span>
+		<span class="handle" data-dir="e"></span>
+		<span class="handle" data-dir="w"></span>
+		<span class="handle" data-dir="ne"></span>
+		<span class="handle" data-dir="nw"></span>
+		<span class="handle" data-dir="se"></span>
+		<span class="handle" data-dir="sw"></span>
+	</div>
+</section>
+
+<script>
+	const MIN_W = 360;
+	const MIN_H = 240;
+	const HEADER_H = 60;
+	const desktop = window.matchMedia('(min-width: 700px)');
+
+	const frame = document.querySelector<HTMLElement>('[data-aero-window]');
+	if (frame) {
+		const titleBar = frame.querySelector<HTMLElement>('.title-bar')!;
+		const title = frame.querySelector<HTMLElement>('.title')!;
+		const maxBtn = frame.querySelector<HTMLButtonElement>('.btn-max')!;
+		const closeBtn = frame.querySelector<HTMLButtonElement>('.btn-close')!;
+		const tab = document.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
+
+		// Offsets from the in-flow position. Zero means the default layout.
+		let offX = 0;
+		let offY = 0;
+
+		function apply() {
+			frame!.style.left = offX + 'px';
+			frame!.style.top = offY + 'px';
+		}
+
+		// Maximize fills the viewport below the header. Drag and resize are off meanwhile.
+		let saved = { left: '', top: '', width: '', height: '' };
+
+		function setMaximized(on: boolean) {
+			if (on === frame!.hasAttribute('data-maximized')) return;
+			const st = frame!.style;
+			if (on) {
+				saved = { left: st.left, top: st.top, width: st.width, height: st.height };
+				st.left = st.top = st.width = st.height = '';
+				frame!.setAttribute('data-maximized', '');
+			} else {
+				frame!.removeAttribute('data-maximized');
+				({ left: st.left, top: st.top, width: st.width, height: st.height } = saved);
+			}
+			maxBtn.setAttribute('aria-label', on ? 'Restore window' : 'Maximize window');
+		}
+
+		function reset() {
+			setMaximized(false);
+			frame!.removeAttribute('data-sized');
+			offX = 0;
+			offY = 0;
+			frame!.style.left = '';
+			frame!.style.top = '';
+			frame!.style.width = '';
+			frame!.style.height = '';
+		}
+
+		// Run a pointer drag: onMove gets the total delta since pointerdown.
+		function drag(e: PointerEvent, el: HTMLElement, onMove: (dx: number, dy: number) => void) {
+			if (e.button !== 0 || !desktop.matches || frame!.hasAttribute('data-maximized')) return;
+			e.preventDefault();
+			const x0 = e.clientX;
+			const y0 = e.clientY;
+			el.setPointerCapture(e.pointerId);
+			document.body.style.userSelect = 'none';
+			const move = (m: PointerEvent) => onMove(m.clientX - x0, m.clientY - y0);
+			const end = () => {
+				el.removeEventListener('pointermove', move);
+				el.removeEventListener('pointerup', end);
+				el.removeEventListener('pointercancel', end);
+				document.body.style.userSelect = '';
+			};
+			el.addEventListener('pointermove', move);
+			el.addEventListener('pointerup', end);
+			el.addEventListener('pointercancel', end);
+		}
+
+		// Move by the title bar. The close and caption buttons don't start a drag.
+		titleBar.addEventListener('pointerdown', (e) => {
+			if ((e.target as HTMLElement).closest('.caption')) return;
+			const rect = frame.getBoundingClientRect();
+			const startX = offX;
+			const startY = offY;
+			drag(e, titleBar, (dx, dy) => {
+				// Keep at least 80px of the title bar on screen and below the header.
+				const left = Math.min(Math.max(rect.left + dx, 80 - rect.width), window.innerWidth - 80);
+				const top = Math.min(Math.max(rect.top + dy, HEADER_H), window.innerHeight - 34);
+				offX = startX + (left - rect.left);
+				offY = startY + (top - rect.top);
+				apply();
+			});
+		});
+
+		// Resize from any edge or corner. Left and top edges also shift the offset.
+		frame.querySelectorAll<HTMLElement>('.handle').forEach((h) => {
+			const dir = h.dataset.dir!;
+			h.addEventListener('pointerdown', (e) => {
+				const rect = frame.getBoundingClientRect();
+				const startX = offX;
+				const startY = offY;
+				const maxW = window.innerWidth - 16;
+				drag(e, h, (dx, dy) => {
+					if (dir.includes('n') || dir.includes('s')) frame.setAttribute('data-sized', '');
+					if (dir.includes('e')) {
+						frame.style.width = Math.min(Math.max(rect.width + dx, MIN_W), maxW) + 'px';
+					}
+					if (dir.includes('w')) {
+						const w = Math.min(Math.max(rect.width - dx, MIN_W), maxW);
+						frame.style.width = w + 'px';
+						offX = startX + (rect.width - w);
+					}
+					if (dir.includes('s')) {
+						frame.style.height = Math.max(rect.height + dy, MIN_H) + 'px';
+					}
+					if (dir.includes('n')) {
+						// The top edge stops at the bottom of the navbar.
+						const hgt = Math.max(Math.min(rect.height - dy, rect.bottom - HEADER_H), MIN_H);
+						frame.style.height = hgt + 'px';
+						offY = startY + (rect.height - hgt);
+					}
+					apply();
+				});
+			});
+		});
+
+		// Pressing the glass border of a maximized window restores it.
+		frame.addEventListener('pointerdown', (e) => {
+			if (e.target === frame && e.button === 0 && frame.hasAttribute('data-maximized')) {
+				setMaximized(false);
+			}
+		});
+
+		maxBtn.addEventListener('click', () => setMaximized(!frame.hasAttribute('data-maximized')));
+		titleBar.addEventListener('dblclick', (e) => {
+			if (!(e.target as HTMLElement).closest('.caption')) maxBtn.click();
+		});
+
+		closeBtn.addEventListener('click', () => {
+			frame.hidden = true;
+			tab?.focus();
+		});
+
+		// Clicking the current page's tab reopens a closed window instead of reloading.
+		tab?.addEventListener('click', (e) => {
+			if (!frame.hidden) return;
+			e.preventDefault();
+			reset();
+			frame.hidden = false;
+			title.focus();
+		});
+	}
+</script>
+
+<style>
+	.aero-frame {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		padding: 0 8px 8px;
+		border: 1px solid rgba(255, 255, 255, 0.45);
+		border-radius: 8px;
+		background: linear-gradient(180deg, rgba(180, 215, 255, 0.45) 0%, rgba(120, 170, 230, 0.28) 40px, rgba(90, 140, 210, 0.22) 100%);
+		backdrop-filter: blur(12px);
+		box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+	}
+
+	.aero-frame[hidden] {
+		display: none;
+	}
+
+	.aero-frame[data-maximized] {
+		position: fixed;
+		inset: 60px 0 0 0;
+		z-index: 5;
+		border-radius: 0;
+	}
+
+	.aero-frame[data-maximized] .handles {
+		display: none;
+	}
+
+	.aero-frame[data-maximized] .title-bar {
+		cursor: default;
+	}
+
+	.title-bar {
+		cursor: move;
+		touch-action: none;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 34px;
+	}
+
+	.title {
+		padding-left: 10px;
+		outline-offset: 2px;
+		color: #fff;
+		font-size: 14px;
+		text-shadow: 0 0 8px rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.6);
+	}
+
+	/* Caption buttons sit flush with the top-right edge of the frame, as in the mockup. */
+	.caption {
+		display: flex;
+		align-self: flex-start;
+		margin-right: 2px;
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		height: 20px;
+		border: 1px solid rgba(255, 255, 255, 0.55);
+		border-top: 0;
+		background: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(150, 170, 200, 0.35) 48%, rgba(40, 60, 95, 0.5) 52%, rgba(120, 150, 190, 0.5) 100%);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+	}
+
+	.btn-max {
+		width: 28px;
+		padding: 0;
+		cursor: pointer;
+		border-bottom-left-radius: 5px;
+	}
+
+	.btn-max:hover {
+		box-shadow: 0 0 10px rgba(120, 200, 255, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+	}
+
+	.btn-max i {
+		width: 9px;
+		height: 7px;
+		border: 2px solid #fff;
+		box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+		box-sizing: border-box;
+	}
+
+	.btn-close {
+		width: 46px;
+		padding: 0;
+		cursor: pointer;
+		border-color: rgba(255, 255, 255, 0.6);
+		border-bottom-right-radius: 5px;
+		background: linear-gradient(180deg, #f2a08f 0%, #d9573f 50%, #c23519 51%, #e0703f 100%);
+	}
+
+	/* Default height until the user sets one, so a resized window can shrink and scroll its content. */
+	.aero-frame:not([data-sized], [data-maximized]) .content {
+		min-height: 320px;
+	}
+
+	/* Keep the content centered at a readable width when the window is resized wider or maximized. */
+	.inner {
+		max-width: 1020px;
+		margin: 0 auto;
+	}
+
+	.btn-close:hover {
+		box-shadow: 0 0 10px rgba(255, 120, 90, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+	}
+
+	.content {
+		flex: 1;
+		overflow: auto;
+		min-width: 0;
+		min-height: 0;
+		padding: 32px;
+		border: 1px solid var(--content-line);
+		background: var(--content-bg);
+		color: var(--content-text);
+	}
+
+	/* Invisible resize grips along the edges and corners. */
+	.handle {
+		position: absolute;
+		touch-action: none;
+	}
+	.handle[data-dir='n'],
+	.handle[data-dir='s'] {
+		left: 12px;
+		right: 12px;
+		height: 6px;
+		cursor: ns-resize;
+	}
+	.handle[data-dir='e'],
+	.handle[data-dir='w'] {
+		top: 12px;
+		bottom: 12px;
+		width: 6px;
+		cursor: ew-resize;
+	}
+	.handle[data-dir='n'] { top: -3px; }
+	.handle[data-dir='s'] { bottom: -3px; }
+	.handle[data-dir='e'] { right: -3px; }
+	.handle[data-dir='w'] { left: -3px; }
+	.handle[data-dir='ne'],
+	.handle[data-dir='nw'],
+	.handle[data-dir='se'],
+	.handle[data-dir='sw'] {
+		width: 12px;
+		height: 12px;
+	}
+	.handle[data-dir='ne'] { top: -3px; right: -3px; cursor: nesw-resize; }
+	.handle[data-dir='sw'] { bottom: -3px; left: -3px; cursor: nesw-resize; }
+	.handle[data-dir='nw'] { top: -3px; left: -3px; cursor: nwse-resize; }
+	.handle[data-dir='se'] { bottom: -3px; right: -3px; cursor: nwse-resize; }
+
+	/* Small screens: windows stay in the normal flow. */
+	@media (max-width: 699px) {
+		.handles {
+			display: none;
+		}
+		.title-bar {
+			cursor: default;
+			touch-action: auto;
+		}
+	}
+</style>

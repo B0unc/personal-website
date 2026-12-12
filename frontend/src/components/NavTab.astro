@@ -1,0 +1,41 @@
+---
+interface Props {
+	href: string;
+	label: string;
+}
+
+const { href, label } = Astro.props;
+const path = Astro.url.pathname;
+const current = href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+---
+
+<a class="nav-tab" href={href} aria-current={current ? 'page' : undefined}>{label}</a>
+
+<style>
+	.nav-tab {
+		display: inline-flex;
+		align-items: center;
+		height: 40px;
+		padding: 0 22px;
+		border: 1px solid transparent;
+		border-radius: 4px;
+		color: #fff;
+		font-size: 15px;
+		font-weight: 600;
+		text-decoration: none;
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+		transition: box-shadow 0.15s, background 0.15s;
+	}
+
+	.nav-tab:hover {
+		background: linear-gradient(180deg, rgba(170, 220, 255, 0.3) 0%, rgba(90, 170, 240, 0.18) 50%, rgba(40, 120, 210, 0.25) 51%, rgba(110, 200, 255, 0.3) 100%);
+		border-color: rgba(255, 255, 255, 0.45);
+		box-shadow: 0 0 10px rgba(120, 200, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+	}
+
+	.nav-tab[aria-current='page'] {
+		background: linear-gradient(180deg, rgba(170, 220, 255, 0.55) 0%, rgba(90, 170, 240, 0.35) 50%, rgba(40, 120, 210, 0.45) 51%, rgba(110, 200, 255, 0.55) 100%);
+		border-color: rgba(255, 255, 255, 0.75);
+		box-shadow: 0 0 14px rgba(120, 200, 255, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+	}
+</style>

@@ -1,0 +1,64 @@
+<button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light mode">
+	<svg class="icon-sun" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+		<circle cx="12" cy="12" r="4"></circle>
+		<path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path>
+	</svg>
+	<svg class="icon-moon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>
+	</svg>
+</button>
+
+<script>
+	const button = document.getElementById('theme-toggle');
+	const root = document.documentElement;
+
+	function sync() {
+		const dark = root.dataset.theme !== 'light';
+		button?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+	}
+
+	button?.addEventListener('click', () => {
+		const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+		root.dataset.theme = next;
+		try {
+			localStorage.setItem('theme', next);
+		} catch {}
+		sync();
+	});
+
+	sync();
+</script>
+
+<style>
+	.theme-toggle {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		border: 1px solid rgba(255, 255, 255, 0.7);
+		border-radius: 50%;
+		color: #fff;
+		cursor: pointer;
+		background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(160, 175, 195, 0.35) 50%, rgba(40, 55, 80, 0.55) 51%, rgba(120, 140, 170, 0.5) 100%);
+		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+		transition: box-shadow 0.15s;
+	}
+
+	.theme-toggle:hover {
+		box-shadow: 0 0 12px rgba(120, 200, 255, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+	}
+
+	/* Dark mode shows the sun (switch to light); light mode shows the moon. */
+	.icon-moon {
+		display: none;
+	}
+	:global(:root[data-theme='light']) .icon-sun {
+		display: none;
+	}
+	:global(:root[data-theme='light']) .icon-moon {
+		display: block;
+	}
+</style>

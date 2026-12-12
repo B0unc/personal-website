@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AeroWindow from '../components/AeroWindow.astro';
+
+// Placeholder data. Replace with real projects and articles later.
+const projects = [
+	{ title: 'Project One', summary: 'A short placeholder description of this project.', href: '#' },
+	{ title: 'Project Two', summary: 'A short placeholder description of this project.', href: '#' },
+	{ title: 'Project Three', summary: 'A short placeholder description of this project.', href: '#' },
+];
+
+const articles = [
+	{ title: 'Article Title One', date: '2026-12-01', href: '#' },
+	{ title: 'Article Title Two', date: '2026-11-15', href: '#' },
+	{ title: 'Article Title Three', date: '2026-10-28', href: '#' },
+];
+---
+
+<BaseLayout title="Home">
+	<AeroWindow title="Home">
+		<section class="about" aria-labelledby="about-heading">
+			<div>
+				<h1 id="about-heading">About me</h1>
+				<p>
+					Hi, I'm Your Name. This is a placeholder bio: a sentence or two about what you
+					do, what you're interested in and what you're working on right now.
+				</p>
+			</div>
+			<div class="avatar" aria-hidden="true"></div>
+		</section>
+
+		<div class="recent">
+			<section aria-labelledby="projects-heading">
+				<h2 id="projects-heading">Recent projects</h2>
+				<ul>
+					{projects.map((p) => (
+						<li>
+							<a href={p.href}>{p.title}</a>
+							<span>{p.summary}</span>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<section aria-labelledby="articles-heading">
+				<h2 id="articles-heading">Recent articles</h2>
+				<ul>
+					{articles.map((a) => (
+						<li>
+							<a href={a.href}>{a.title}</a>
+							<span><time datetime={a.date}>{a.date}</time></span>
+						</li>
+					))}
+				</ul>
+			</section>
+		</div>
+	</AeroWindow>
+</BaseLayout>
+
+<style>
+	.about {
+		display: flex;
+		align-items: center;
+		gap: 24px;
+		padding: 8px 0 28px;
+		border-bottom: 1px solid var(--content-line);
+	}
+
+	.avatar {
+		flex: none;
+		width: 96px;
+		height: 96px;
+		border-radius: 50%;
+		border: 1px solid #fff;
+		/* Photo on top, gradient underneath: if /avatar.jpg is missing or fails to load, the gradient shows. */
+		background:
+			url('/avatar.png') center / cover no-repeat,
+			radial-gradient(circle at 50% 30%, #bfe6ff 0%, #3e9bea 45%, #0b4fa8 100%);
+		box-shadow: 0 0 12px rgba(110, 190, 255, 0.8);
+	}
+
+	h1 {
+		margin: 0 0 8px;
+		color: var(--content-heading);
+		font-size: 24px;
+		font-weight: 600;
+	}
+
+	h2 {
+		margin: 0 0 12px;
+		color: var(--content-heading);
+		font-size: 18px;
+		font-weight: 600;
+	}
+
+	p {
+		margin: 0;
+		color: var(--content-text);
+		font-size: 16px;
+		line-height: 1.5;
+	}
+
+	.recent {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		gap: 32px;
+		padding-top: 24px;
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--content-line);
+	}
+
+	a {
+		color: var(--content-icon);
+		font-weight: 600;
+	}
+
+	a:hover {
+		text-decoration: underline;
+	}
+
+	li span {
+		color: var(--content-text);
+		font-size: 14px;
+	}
+
+	@media (max-width: 520px) {
+		.about {
+			flex-direction: column-reverse;
+			text-align: center;
+		}
+	}
+</style>

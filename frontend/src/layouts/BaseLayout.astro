@@ -1,0 +1,56 @@
+---
+import '../styles/global.css';
+import GlassHeader from '../components/GlassHeader.astro';
+
+interface Props {
+	title: string;
+	description?: string;
+}
+
+const { title, description = 'Personal website' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet" />
+		<title>{title}</title>
+		<script is:inline>
+			// Set the theme before first paint: saved choice first, then the OS preference.
+			(function () {
+				var theme;
+				try {
+					theme = localStorage.getItem('theme');
+				} catch (e) {}
+				if (theme !== 'light' && theme !== 'dark') {
+					theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+				}
+				document.documentElement.dataset.theme = theme;
+			})();
+		</script>
+	</head>
+	<body>
+		<div class="page-bg"></div>
+		<div class="page-bg-overlay"></div>
+		<GlassHeader />
+		<main class="main-column">
+			<slot />
+		</main>
+	</body>
+</html>
+
+<style>
+	.main-column {
+		max-width: 1100px;
+		margin: 0 auto;
+		padding: 40px 24px 48px;
+	}
+</style>

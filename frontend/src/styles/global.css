@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/* Theme variables, keyed on data-theme on <html>. Dark is the default. */
+:root,
+:root[data-theme="dark"] {
+	--content-bg: #000000;
+	--content-heading: #f2f2f2;
+	--content-text: #a6a6a6;
+	--content-icon: #7fb8ee;
+	--content-line: rgba(255, 255, 255, 0.08);
+	--bg-overlay: rgba(0, 0, 0, 0.35);
+	color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+	--content-bg: #ffffff;
+	--content-heading: #111111;
+	--content-text: #555555;
+	--content-icon: #2a6fb8;
+	--content-line: rgba(0, 0, 0, 0.06);
+	--bg-overlay: rgba(255, 255, 255, 0.25);
+	color-scheme: light;
+}
+
+html {
+	font-family: "Segoe UI", "Noto Sans", system-ui, sans-serif;
+	background: #071224;
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	color: var(--content-text);
+}
+
+/* Fixed full-page background: gradient fallback behind the image, then the dimming overlay. */
+.page-bg {
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	background:
+		url("/bg.png") center / cover no-repeat,
+		radial-gradient(ellipse 70% 50% at 20% 10%, rgba(64, 160, 255, 0.45), transparent 70%),
+		radial-gradient(ellipse 60% 45% at 85% 85%, rgba(40, 200, 190, 0.35), transparent 70%),
+		linear-gradient(160deg, #0d2a5c 0%, #0b1a33 55%, #071224 100%);
+}
+
+.page-bg-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background: var(--bg-overlay);
+	pointer-events: none;
+}
+
+:focus-visible {
+	outline: 2px solid #9fd4ff;
+	outline-offset: 2px;
+}
+
+.sr-only-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* More opaque glass when the user asks for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+	.glass-bar {
+		background: linear-gradient(180deg, #4a6a96 0%, #2f4a73 48%, #0f2447 52%, #0a1a38 100%) !important;
+		backdrop-filter: none !important;
+	}
+	.aero-frame {
+		background: #3d5f8f !important;
+		backdrop-filter: none !important;
+	}
+}
