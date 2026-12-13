@@ -6,7 +6,20 @@ import AeroWindow from '../components/AeroWindow.astro';
 <BaseLayout title="Contact">
 	<AeroWindow title="Contact">
 		<h1>Contact</h1>
-		<p>Contact details will go here.</p>
+		<ul>
+			<li>
+				<a href="mailto:thomasc106@gmail.com">Email</a>
+			</li>
+			<li>
+				<a href="https://www.linkedin.com/in/thomas-collins-66b995393/">Linkedin</a>
+			</li>
+			<li>
+				<a href="https://github.com/B0unc">Github</a>
+			</li>
+			<li>
+				<a href="https://www.youtube.com/@ThomasCollins-r1q">Youtube</a>
+			</li>
+		</ul>
 	</AeroWindow>
 </BaseLayout>
 
@@ -17,4 +30,17 @@ import AeroWindow from '../components/AeroWindow.astro';
 		font-size: 24px;
 		font-weight: 600;
 	}
+	li {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--content-line);
+	}
+
+	a {
+		color: var(--content-icon);
+		font-weight: 600;
+	}
+
 </style>
