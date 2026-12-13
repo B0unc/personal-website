@@ -5,6 +5,16 @@ Personal website. It starts as a static Astro site. Later it will fetch articles
 Folder-specific instructions live next to the code:
 - `frontend/CLAUDE.md`: Astro conventions, frontend commands and the Windows 7 "Aero" design theme.
 
+## How to respond
+
+- Be brief. Lead with the answer or the change, then stop.
+- Don't restate my question or summarize what you're about to do.
+- No preamble ("Great question!", "Sure, I'll...") and no closing recap.
+- Show only the code that changed, not whole files, unless I ask.
+- Use plain language. Skip caveats and alternatives unless they matter.
+- If something is unclear, ask one short question instead of guessing at length.
+- Explanations: 2–3 sentences max unless I ask for more detail.
+
 ## Project status
 
 - **Stage 1 (current):** Static Astro site. Articles are Markdown files in a content collection. There is no backend yet.

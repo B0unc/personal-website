@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import GlassHeader from '../components/GlassHeader.astro';
+import { url } from '../lib/url';
 
 interface Props {
 	title: string;
@@ -17,8 +18,7 @@ const { title, description = 'Personal website' } = Astro.props;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
 		<meta name="generator" content={Astro.generator} />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<link rel="icon" type="image/png" href={url('/website-icon.png')} sizes="192x192" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet" />
@@ -38,7 +38,7 @@ const { title, description = 'Personal website' } = Astro.props;
 		</script>
 	</head>
 	<body>
-		<div class="page-bg"></div>
+		<div class="page-bg" style={`--bg-image: url('${url('/bg.png')}')`}></div>
 		<div class="page-bg-overlay"></div>
 		<GlassHeader />
 		<main class="main-column">

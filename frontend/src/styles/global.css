@@ -39,7 +39,7 @@ body {
 	inset: 0;
 	z-index: -2;
 	background:
-		url("/bg.png") center / cover no-repeat,
+		var(--bg-image, none) center / cover no-repeat,
 		radial-gradient(ellipse 70% 50% at 20% 10%, rgba(64, 160, 255, 0.45), transparent 70%),
 		radial-gradient(ellipse 60% 45% at 85% 85%, rgba(40, 200, 190, 0.35), transparent 70%),
 		linear-gradient(160deg, #0d2a5c 0%, #0b1a33 55%, #071224 100%);

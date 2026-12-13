@@ -1,19 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AeroWindow from '../components/AeroWindow.astro';
+import { url } from '../lib/url';
 
-// Placeholder data. Replace with real projects and articles later.
-const projects = [
-	{ title: 'Project One', summary: 'A short placeholder description of this project.', href: '#' },
-	{ title: 'Project Two', summary: 'A short placeholder description of this project.', href: '#' },
-	{ title: 'Project Three', summary: 'A short placeholder description of this project.', href: '#' },
-];
+// Add real entries here. While a list is empty, its section shows "Coming soon."
+const projects: { title: string; summary: string; href: string }[] = [];
 
-const articles = [
-	{ title: 'Article Title One', date: '2026-12-01', href: '#' },
-	{ title: 'Article Title Two', date: '2026-11-15', href: '#' },
-	{ title: 'Article Title Three', date: '2026-10-28', href: '#' },
-];
+const articles: { title: string; date: string; href: string }[] = [];
 ---
 
 <BaseLayout title="Home">
@@ -25,12 +18,15 @@ const articles = [
 				Hi, I'm Thomas Collins. I hold a bachelors of science degree in Computer Science. Trying to get a job in software development and doing doom level design on the side.
 			</p>
 			</div>
-			<div class="avatar" aria-hidden="true"></div>
+			<div class="avatar" aria-hidden="true" style={`--avatar-image: url('${url('/avatar.png')}')`}></div>
 		</section>
 
 		<div class="recent">
 			<section aria-labelledby="projects-heading">
 				<h2 id="projects-heading">Recent projects</h2>
+				{projects.length === 0 ? (
+					<p class="empty">Coming soon.</p>
+				) : (
 				<ul>
 					{projects.map((p) => (
 						<li>
@@ -39,10 +35,14 @@ const articles = [
 						</li>
 					))}
 				</ul>
+				)}
 			</section>
 
 			<section aria-labelledby="articles-heading">
 				<h2 id="articles-heading">Recent articles</h2>
+				{articles.length === 0 ? (
+					<p class="empty">Coming soon.</p>
+				) : (
 				<ul>
 					{articles.map((a) => (
 						<li>
@@ -51,6 +51,7 @@ const articles = [
 						</li>
 					))}
 				</ul>
+				)}
 			</section>
 		</div>
 	</AeroWindow>
@@ -73,7 +74,7 @@ const articles = [
 		border: 1px solid #fff;
 		/* Photo on top, gradient underneath: if /avatar.jpg is missing or fails to load, the gradient shows. */
 		background:
-			url('/avatar.png') center / cover no-repeat,
+			var(--avatar-image, none) center / cover no-repeat,
 			radial-gradient(circle at 50% 30%, #bfe6ff 0%, #3e9bea 45%, #0b4fa8 100%);
 		box-shadow: 0 0 12px rgba(110, 190, 255, 0.8);
 	}
@@ -104,6 +105,10 @@ const articles = [
 		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 		gap: 32px;
 		padding-top: 24px;
+	}
+
+	.empty {
+		font-style: italic;
 	}
 
 	ul {
